@@ -1,0 +1,113 @@
+﻿- Hardware acceleration compiled: serial
+- Hardware acceleration available: serial
+- Dataset: 
+-- Base vectors path: C:\Users\josef\Desktop\rpforest\datasets\sift_base.f32bin
+-- Query vectors path: 
+-- Ground truth neighbors path: 
+-- Sampling 50 queries from base with seed 42; exact K=10
+
+-- Exact ground truth: 1/50
+-- Exact ground truth: 2/50
+-- Exact ground truth: 3/50
+-- Exact ground truth: 4/50
+-- Exact ground truth: 5/50
+-- Exact ground truth: 6/50
+-- Exact ground truth: 7/50
+-- Exact ground truth: 8/50
+-- Exact ground truth: 9/50
+-- Exact ground truth: 10/50
+-- Exact ground truth: 11/50
+-- Exact ground truth: 12/50
+-- Exact ground truth: 13/50
+-- Exact ground truth: 14/50
+-- Exact ground truth: 15/50
+-- Exact ground truth: 16/50
+-- Exact ground truth: 17/50
+-- Exact ground truth: 18/50
+-- Exact ground truth: 19/50
+-- Exact ground truth: 20/50
+-- Exact ground truth: 21/50
+-- Exact ground truth: 22/50
+-- Exact ground truth: 23/50
+-- Exact ground truth: 24/50
+-- Exact ground truth: 25/50
+-- Exact ground truth: 26/50
+-- Exact ground truth: 27/50
+-- Exact ground truth: 28/50
+-- Exact ground truth: 29/50
+-- Exact ground truth: 30/50
+-- Exact ground truth: 31/50
+-- Exact ground truth: 32/50
+-- Exact ground truth: 33/50
+-- Exact ground truth: 34/50
+-- Exact ground truth: 35/50
+-- Exact ground truth: 36/50
+-- Exact ground truth: 37/50
+-- Exact ground truth: 38/50
+-- Exact ground truth: 39/50
+-- Exact ground truth: 40/50
+-- Exact ground truth: 41/50
+-- Exact ground truth: 42/50
+-- Exact ground truth: 43/50
+-- Exact ground truth: 44/50
+-- Exact ground truth: 45/50
+-- Exact ground truth: 46/50
+-- Exact ground truth: 47/50
+-- Exact ground truth: 48/50
+-- Exact ground truth: 49/50
+-- Exact ground truth: 50/50
+-- Dimensions: 128
+-- Indexed vectors: 999950
+-- Queries count: 50
+-- Neighbors per query: 10
+-- Quantization: f32
+-- Metric: l2sq
+-- Hardware acceleration: serial
+Will benchmark in-memory
+
+------------
+Indexing. 999950 items
+
+3.277% [|                                                           ] 5245 vectors/s, finished 32768/999950
+6.554% [|||                                                         ] 3378 vectors/s, finished 65536/999950
+9.831% [|||||                                                       ] 2310 vectors/s, finished 98304/999950
+13.108% [|||||||                                                     ] 1942 vectors/s, finished 131072/999950
+16.385% [|||||||||                                                   ] 1822 vectors/s, finished 163840/999950
+19.662% [|||||||||||                                                 ] 1638 vectors/s, finished 196608/999950
+22.939% [|||||||||||||                                               ] 1602 vectors/s, finished 229376/999950
+26.216% [|||||||||||||||                                             ] 1539 vectors/s, finished 262144/999950
+29.493% [|||||||||||||||||                                           ] 1481 vectors/s, finished 294912/999950
+32.770% [|||||||||||||||||||                                         ] 1441 vectors/s, finished 327680/999950
+36.047% [|||||||||||||||||||||                                       ] 1404 vectors/s, finished 360448/999950
+39.324% [|||||||||||||||||||||||                                     ] 1376 vectors/s, finished 393216/999950
+42.601% [|||||||||||||||||||||||||                                   ] 1390 vectors/s, finished 425984/999950
+45.877% [|||||||||||||||||||||||||||                                 ] 1423 vectors/s, finished 458752/999950
+49.154% [|||||||||||||||||||||||||||||                               ] 1320 vectors/s, finished 491520/999950
+52.431% [|||||||||||||||||||||||||||||||                             ] 1295 vectors/s, finished 524288/999950
+55.708% [|||||||||||||||||||||||||||||||||                           ] 1327 vectors/s, finished 557056/999950
+58.985% [|||||||||||||||||||||||||||||||||||                         ] 1310 vectors/s, finished 589824/999950
+62.262% [|||||||||||||||||||||||||||||||||||||                       ] 1257 vectors/s, finished 622592/999950
+65.539% [|||||||||||||||||||||||||||||||||||||||                     ] 1382 vectors/s, finished 655360/999950
+68.816% [|||||||||||||||||||||||||||||||||||||||||                   ] 1320 vectors/s, finished 688128/999950
+72.093% [|||||||||||||||||||||||||||||||||||||||||||                 ] 1160 vectors/s, finished 720896/999950
+75.370% [|||||||||||||||||||||||||||||||||||||||||||||               ] 1124 vectors/s, finished 753664/999950
+78.647% [|||||||||||||||||||||||||||||||||||||||||||||||             ] 1362 vectors/s, finished 786432/999950
+81.924% [|||||||||||||||||||||||||||||||||||||||||||||||||           ] 1308 vectors/s, finished 819200/999950
+85.201% [|||||||||||||||||||||||||||||||||||||||||||||||||||         ] 1359 vectors/s, finished 851968/999950
+88.478% [|||||||||||||||||||||||||||||||||||||||||||||||||||||       ] 1262 vectors/s, finished 884736/999950
+91.755% [|||||||||||||||||||||||||||||||||||||||||||||||||||||||     ] 1241 vectors/s, finished 917504/999950
+95.032% [|||||||||||||||||||||||||||||||||||||||||||||||||||||||||   ] 1082 vectors/s, finished 950272/999950
+98.309% [||||||||||||||||||||||||||||||||||||||||||||||||||||||||||  ] 1165 vectors/s, finished 983040/999950
+100.000% [||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||] 1170 vectors/s, finished 999950/999950
+[2K100 % completed, 1437 vectors/s
+Build time: 695.626794 s
+Memory usage: 0.74 GB
+Search 10. 50 items
+
+100.000% [||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||] 650 vectors/s, finished 50/50
+[2K100 % completed, 650 vectors/s
+Search time: 0.076906 s
+Average query time: 0.001538 s
+Recall@10: 99.60% (498/500)
+------------
+

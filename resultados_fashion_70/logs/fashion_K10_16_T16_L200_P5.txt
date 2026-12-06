@@ -1,0 +1,100 @@
+﻿- Hardware acceleration compiled: serial
+- Hardware acceleration available: serial
+- Dataset: 
+-- Base vectors path: C:\Users\josef\Desktop\rpforest\datasets\fashion-mnist-784-euclidean_base.f32bin
+-- Query vectors path: 
+-- Ground truth neighbors path: 
+-- Sampling 50 queries from base with seed 42; exact K=10
+
+-- Exact ground truth: 1/50
+-- Exact ground truth: 2/50
+-- Exact ground truth: 3/50
+-- Exact ground truth: 4/50
+-- Exact ground truth: 5/50
+-- Exact ground truth: 6/50
+-- Exact ground truth: 7/50
+-- Exact ground truth: 8/50
+-- Exact ground truth: 9/50
+-- Exact ground truth: 10/50
+-- Exact ground truth: 11/50
+-- Exact ground truth: 12/50
+-- Exact ground truth: 13/50
+-- Exact ground truth: 14/50
+-- Exact ground truth: 15/50
+-- Exact ground truth: 16/50
+-- Exact ground truth: 17/50
+-- Exact ground truth: 18/50
+-- Exact ground truth: 19/50
+-- Exact ground truth: 20/50
+-- Exact ground truth: 21/50
+-- Exact ground truth: 22/50
+-- Exact ground truth: 23/50
+-- Exact ground truth: 24/50
+-- Exact ground truth: 25/50
+-- Exact ground truth: 26/50
+-- Exact ground truth: 27/50
+-- Exact ground truth: 28/50
+-- Exact ground truth: 29/50
+-- Exact ground truth: 30/50
+-- Exact ground truth: 31/50
+-- Exact ground truth: 32/50
+-- Exact ground truth: 33/50
+-- Exact ground truth: 34/50
+-- Exact ground truth: 35/50
+-- Exact ground truth: 36/50
+-- Exact ground truth: 37/50
+-- Exact ground truth: 38/50
+-- Exact ground truth: 39/50
+-- Exact ground truth: 40/50
+-- Exact ground truth: 41/50
+-- Exact ground truth: 42/50
+-- Exact ground truth: 43/50
+-- Exact ground truth: 44/50
+-- Exact ground truth: 45/50
+-- Exact ground truth: 46/50
+-- Exact ground truth: 47/50
+-- Exact ground truth: 48/50
+-- Exact ground truth: 49/50
+-- Exact ground truth: 50/50
+-- Dimensions: 784
+-- Indexed vectors: 59950
+-- Queries count: 50
+-- Neighbors per query: 10
+- Algorithm: RP-Forest
+-- Trees: 16
+-- Leaf size: 200
+-- Projection trials: 5
+bench_cpp.exe : 
+En C:\Users\josef\Desktop\USearch - RP FOREST\benchmark_fashion_70_fixed.ps1: 123 Carácter: 23
++             $Output = & $Exe `
++                       ~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+Construyendo RP-Forest (16 hilos): 1/16
+Construyendo RP-Forest (16 hilos): 2/16
+Construyendo RP-Forest (16 hilos): 3/16
+Construyendo RP-Forest (16 hilos): 4/16
+Construyendo RP-Forest (16 hilos): 5/16
+Construyendo RP-Forest (16 hilos): 6/16
+Construyendo RP-Forest (16 hilos): 7/16
+Construyendo RP-Forest (16 hilos): 8/16
+Construyendo RP-Forest (16 hilos): 9/16
+Construyendo RP-Forest (16 hilos): 10/16
+Construyendo RP-Forest (16 hilos): 11/16
+Construyendo RP-Forest (16 hilos): 12/16
+Construyendo RP-Forest (16 hilos): 13/16
+Construyendo RP-Forest (16 hilos): 14/16
+Construyendo RP-Forest (16 hilos): 15/16
+Construyendo RP-Forest (16 hilos): 16/16
+-- Build time: 9.507 s
+-- Build speed: 6306 vectors/s
+
+-- Queries: 50/50
+-- Search time: 0.369 s
+-- Average query time: 0.007378 s
+-- QPS: 135.55
+-- Recall@10: 100.00% (500/500)
+-- Average candidates evaluated: 7952.1 / 59950 (13.26% of base)
+-- Average results returned: 10.0
+

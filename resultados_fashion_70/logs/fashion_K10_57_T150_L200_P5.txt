@@ -1,0 +1,234 @@
+﻿- Hardware acceleration compiled: serial
+- Hardware acceleration available: serial
+- Dataset: 
+-- Base vectors path: C:\Users\josef\Desktop\rpforest\datasets\fashion-mnist-784-euclidean_base.f32bin
+-- Query vectors path: 
+-- Ground truth neighbors path: 
+-- Sampling 50 queries from base with seed 42; exact K=10
+
+-- Exact ground truth: 1/50
+-- Exact ground truth: 2/50
+-- Exact ground truth: 3/50
+-- Exact ground truth: 4/50
+-- Exact ground truth: 5/50
+-- Exact ground truth: 6/50
+-- Exact ground truth: 7/50
+-- Exact ground truth: 8/50
+-- Exact ground truth: 9/50
+-- Exact ground truth: 10/50
+-- Exact ground truth: 11/50
+-- Exact ground truth: 12/50
+-- Exact ground truth: 13/50
+-- Exact ground truth: 14/50
+-- Exact ground truth: 15/50
+-- Exact ground truth: 16/50
+-- Exact ground truth: 17/50
+-- Exact ground truth: 18/50
+-- Exact ground truth: 19/50
+-- Exact ground truth: 20/50
+bench_cpp.exe : 
+En C:\Users\josef\Desktop\USearch - RP FOREST\benchmark_fashion_70_fixed.ps1: 123 Carácter: 23
++             $Output = & $Exe `
++                       ~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+-- Exact ground truth: 21/50
+-- Exact ground truth: 22/50
+-- Exact ground truth: 23/50
+-- Exact ground truth: 24/50
+-- Exact ground truth: 25/50
+-- Exact ground truth: 26/50
+-- Exact ground truth: 27/50
+-- Exact ground truth: 28/50
+-- Exact ground truth: 29/50
+-- Exact ground truth: 30/50
+-- Exact ground truth: 31/50
+-- Exact ground truth: 32/50
+-- Exact ground truth: 33/50
+-- Exact ground truth: 34/50
+-- Exact ground truth: 35/50
+-- Exact ground truth: 36/50
+-- Exact ground truth: 37/50
+-- Exact ground truth: 38/50
+-- Exact ground truth: 39/50
+-- Exact ground truth: 40/50
+-- Exact ground truth: 41/50
+-- Exact ground truth: 42/50
+-- Exact ground truth: 43/50
+-- Exact ground truth: 44/50
+-- Exact ground truth: 45/50
+-- Exact ground truth: 46/50
+-- Exact ground truth: 47/50
+-- Exact ground truth: 48/50
+-- Exact ground truth: 49/50
+-- Exact ground truth: 50/50
+-- Dimensions: 784
+-- Indexed vectors: 59950
+-- Queries count: 50
+-- Neighbors per query: 10
+- Algorithm: RP-Forest
+-- Trees: 150
+-- Leaf size: 200
+-- Projection trials: 5
+Construyendo RP-Forest (16 hilos): 1/150
+Construyendo RP-Forest (16 hilos): 2/150
+Construyendo RP-Forest (16 hilos): 3/150
+Construyendo RP-Forest (16 hilos): 4/150
+Construyendo RP-Forest (16 hilos): 5/150
+Construyendo RP-Forest (16 hilos): 6/150
+Construyendo RP-Forest (16 hilos): 7/150
+Construyendo RP-Forest (16 hilos): 8/150
+Construyendo RP-Forest (16 hilos): 9/150
+Construyendo RP-Forest (16 hilos): 10/150
+Construyendo RP-Forest (16 hilos): 11/150
+Construyendo RP-Forest (16 hilos): 12/150
+Construyendo RP-Forest (16 hilos): 13/150
+Construyendo RP-Forest (16 hilos): 14/150
+Construyendo RP-Forest (16 hilos): 15/150
+Construyendo RP-Forest (16 hilos): 16/150
+Construyendo RP-Forest (16 hilos): 17/150
+Construyendo RP-Forest (16 hilos): 18/150
+Construyendo RP-Forest (16 hilos): 19/150
+Construyendo RP-Forest (16 hilos): 20/150
+Construyendo RP-Forest (16 hilos): 21/150
+Construyendo RP-Forest (16 hilos): 22/150
+Construyendo RP-Forest (16 hilos): 23/150
+Construyendo RP-Forest (16 hilos): 24/150
+Construyendo RP-Forest (16 hilos): 25/150
+Construyendo RP-Forest (16 hilos): 26/150
+Construyendo RP-Forest (16 hilos): 27/150
+Construyendo RP-Forest (16 hilos): 28/150
+Construyendo RP-Forest (16 hilos): 29/150
+Construyendo RP-Forest (16 hilos): 30/150
+Construyendo RP-Forest (16 hilos): 31/150
+Construyendo RP-Forest (16 hilos): 32/150
+Construyendo RP-Forest (16 hilos): 33/150
+Construyendo RP-Forest (16 hilos): 34/150
+Construyendo RP-Forest (16 hilos): 35/150
+Construyendo RP-Forest (16 hilos): 36/150
+Construyendo RP-Forest (16 hilos): 37/150
+Construyendo RP-Forest (16 hilos): 38/150
+Construyendo RP-Forest (16 hilos): 39/150
+Construyendo RP-Forest (16 hilos): 40/150
+Construyendo RP-Forest (16 hilos): 41/150
+Construyendo RP-Forest (16 hilos): 42/150
+Construyendo RP-Forest (16 hilos): 43/150
+Construyendo RP-Forest (16 hilos): 44/150
+Construyendo RP-Forest (16 hilos): 45/150
+Construyendo RP-Forest (16 hilos): 46/150
+Construyendo RP-Forest (16 hilos): 47/150
+Construyendo RP-Forest (16 hilos): 48/150
+Construyendo RP-Forest (16 hilos): 49/150
+Construyendo RP-Forest (16 hilos): 50/150
+Construyendo RP-Forest (16 hilos): 51/150
+Construyendo RP-Forest (16 hilos): 52/150
+Construyendo RP-Forest (16 hilos): 53/150
+Construyendo RP-Forest (16 hilos): 54/150
+Construyendo RP-Forest (16 hilos): 55/150
+Construyendo RP-Forest (16 hilos): 56/150
+Construyendo RP-Forest (16 hilos): 57/150
+Construyendo RP-Forest (16 hilos): 58/150
+Construyendo RP-Forest (16 hilos): 59/150
+Construyendo RP-Forest (16 hilos): 60/150
+Construyendo RP-Forest (16 hilos): 61/150
+Construyendo RP-Forest (16 hilos): 62/150
+Construyendo RP-Forest (16 hilos): 63/150
+Construyendo RP-Forest (16 hilos): 64/150
+Construyendo RP-Forest (16 hilos): 65/150
+Construyendo RP-Forest (16 hilos): 66/150
+Construyendo RP-Forest (16 hilos): 67/150
+Construyendo RP-Forest (16 hilos): 68/150
+Construyendo RP-Forest (16 hilos): 69/150
+Construyendo RP-Forest (16 hilos): 70/150
+Construyendo RP-Forest (16 hilos): 71/150
+Construyendo RP-Forest (16 hilos): 72/150
+Construyendo RP-Forest (16 hilos): 73/150
+Construyendo RP-Forest (16 hilos): 74/150
+Construyendo RP-Forest (16 hilos): 75/150
+Construyendo RP-Forest (16 hilos): 76/150
+Construyendo RP-Forest (16 hilos): 77/150
+Construyendo RP-Forest (16 hilos): 78/150
+Construyendo RP-Forest (16 hilos): 79/150
+Construyendo RP-Forest (16 hilos): 80/150
+Construyendo RP-Forest (16 hilos): 81/150
+Construyendo RP-Forest (16 hilos): 82/150
+Construyendo RP-Forest (16 hilos): 83/150
+Construyendo RP-Forest (16 hilos): 84/150
+Construyendo RP-Forest (16 hilos): 85/150
+Construyendo RP-Forest (16 hilos): 86/150
+Construyendo RP-Forest (16 hilos): 87/150
+Construyendo RP-Forest (16 hilos): 88/150
+Construyendo RP-Forest (16 hilos): 89/150
+Construyendo RP-Forest (16 hilos): 90/150
+Construyendo RP-Forest (16 hilos): 91/150
+Construyendo RP-Forest (16 hilos): 92/150
+Construyendo RP-Forest (16 hilos): 93/150
+Construyendo RP-Forest (16 hilos): 94/150
+Construyendo RP-Forest (16 hilos): 95/150
+Construyendo RP-Forest (16 hilos): 96/150
+Construyendo RP-Forest (16 hilos): 97/150
+Construyendo RP-Forest (16 hilos): 98/150
+Construyendo RP-Forest (16 hilos): 99/150
+Construyendo RP-Forest (16 hilos): 100/150
+Construyendo RP-Forest (16 hilos): 101/150
+Construyendo RP-Forest (16 hilos): 102/150
+Construyendo RP-Forest (16 hilos): 103/150
+Construyendo RP-Forest (16 hilos): 104/150
+Construyendo RP-Forest (16 hilos): 105/150
+Construyendo RP-Forest (16 hilos): 106/150
+Construyendo RP-Forest (16 hilos): 107/150
+Construyendo RP-Forest (16 hilos): 108/150
+Construyendo RP-Forest (16 hilos): 109/150
+Construyendo RP-Forest (16 hilos): 110/150
+Construyendo RP-Forest (16 hilos): 111/150
+Construyendo RP-Forest (16 hilos): 112/150
+Construyendo RP-Forest (16 hilos): 113/150
+Construyendo RP-Forest (16 hilos): 114/150
+Construyendo RP-Forest (16 hilos): 115/150
+Construyendo RP-Forest (16 hilos): 116/150
+Construyendo RP-Forest (16 hilos): 117/150
+Construyendo RP-Forest (16 hilos): 118/150
+Construyendo RP-Forest (16 hilos): 119/150
+Construyendo RP-Forest (16 hilos): 120/150
+Construyendo RP-Forest (16 hilos): 121/150
+Construyendo RP-Forest (16 hilos): 122/150
+Construyendo RP-Forest (16 hilos): 123/150
+Construyendo RP-Forest (16 hilos): 124/150
+Construyendo RP-Forest (16 hilos): 125/150
+Construyendo RP-Forest (16 hilos): 126/150
+Construyendo RP-Forest (16 hilos): 127/150
+Construyendo RP-Forest (16 hilos): 128/150
+Construyendo RP-Forest (16 hilos): 129/150
+Construyendo RP-Forest (16 hilos): 130/150
+Construyendo RP-Forest (16 hilos): 131/150
+Construyendo RP-Forest (16 hilos): 132/150
+Construyendo RP-Forest (16 hilos): 133/150
+Construyendo RP-Forest (16 hilos): 134/150
+Construyendo RP-Forest (16 hilos): 135/150
+Construyendo RP-Forest (16 hilos): 136/150
+Construyendo RP-Forest (16 hilos): 137/150
+Construyendo RP-Forest (16 hilos): 138/150
+Construyendo RP-Forest (16 hilos): 139/150
+Construyendo RP-Forest (16 hilos): 140/150
+Construyendo RP-Forest (16 hilos): 141/150
+Construyendo RP-Forest (16 hilos): 142/150
+Construyendo RP-Forest (16 hilos): 143/150
+Construyendo RP-Forest (16 hilos): 144/150
+Construyendo RP-Forest (16 hilos): 145/150
+Construyendo RP-Forest (16 hilos): 146/150
+Construyendo RP-Forest (16 hilos): 147/150
+Construyendo RP-Forest (16 hilos): 148/150
+Construyendo RP-Forest (16 hilos): 149/150
+Construyendo RP-Forest (16 hilos): 150/150
+-- Build time: 304.671 s
+-- Build speed: 197 vectors/s
+
+-- Queries: 50/50
+-- Search time: 2.372 s
+-- Average query time: 0.047448 s
+-- QPS: 21.08
+-- Recall@10: 100.00% (500/500)
+-- Average candidates evaluated: 23421.4 / 59950 (39.07% of base)
+-- Average results returned: 10.0
+

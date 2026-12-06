@@ -26,12 +26,13 @@
 
 #include <sys/stat.h> // `stat`
 
+#include <chrono>
 #include <csignal>
 #include <cstdio>
-
-#include <algorithm>     // ?
+#include <algorithm>
 #include <iostream>      // `std::cerr`
 #include <numeric>       // `std::iota`
+#include <random>        // reproducible query sampling
 #include <stdexcept>     // `std::invalid_argument`
 #include <string>        // `std::to_string`
 #include <thread>        // `std::thread::hardware_concurrency()`
@@ -45,6 +46,7 @@
 #endif
 
 #include <usearch/index_dense.hpp>
+#include <usearch/rpforest.hpp>
 
 using namespace unum::usearch;
 using namespace unum;
@@ -274,6 +276,98 @@ struct in_memory_dataset_gt {
     matrix_slice_gt<scalar_t const> vectors_view() const noexcept { return {vector(0), vectors_count(), dimensions()}; }
 };
 
+// Self-contained dataset used by the reproducible in-benchmark sampling mode.
+// Query IDs and indexed-vector IDs are local [0, vectors_count) IDs.
+template <typename scalar_at, typename vector_id_at = std::uint32_t>
+struct sampled_dataset_gt {
+    using scalar_t = scalar_at;
+    using compressed_slot_t = vector_id_at;
+    std::vector<scalar_t> vectors_;
+    std::vector<scalar_t> queries_;
+    std::vector<compressed_slot_t> neighborhoods_;
+    std::size_t dimensions_{};
+    std::size_t vectors_count_{};
+    std::size_t queries_count_{};
+    std::size_t neighborhood_size_{};
+
+    std::size_t dimensions() const noexcept { return dimensions_; }
+    std::size_t vectors_count() const noexcept { return vectors_count_; }
+    std::size_t queries_count() const noexcept { return queries_count_; }
+    std::size_t neighborhood_size() const noexcept { return neighborhood_size_; }
+    default_key_t vector_id(std::size_t i) const noexcept { return static_cast<default_key_t>(i); }
+    scalar_t const* vector(std::size_t i) const noexcept { return vectors_.data() + i * dimensions_; }
+    scalar_t const* query(std::size_t i) const noexcept { return queries_.data() + i * dimensions_; }
+    compressed_slot_t const* neighborhood(std::size_t i) const noexcept {
+        return neighborhoods_.data() + i * neighborhood_size_;
+    }
+};
+
+// Select distinct queries from the base, remove them from the indexed base, and
+// compute exact top-K neighbors against the remaining vectors.
+template <typename source_dataset_at, typename scalar_at>
+sampled_dataset_gt<scalar_at> make_sampled_dataset(source_dataset_at const& source,
+                                                    std::size_t query_count,
+                                                    std::size_t wanted,
+                                                    std::uint32_t seed) {
+    if (query_count == 0 || query_count >= source.vectors_count())
+        throw std::invalid_argument("--sample-queries must be between 1 and base vector count - 1");
+    if (wanted == 0 || wanted > source.vectors_count() - query_count)
+        throw std::invalid_argument("--sample-k must be between 1 and indexed vector count");
+
+    sampled_dataset_gt<scalar_at> result;
+    result.dimensions_ = source.dimensions();
+    result.queries_count_ = query_count;
+    result.neighborhood_size_ = wanted;
+
+    std::vector<std::size_t> order(source.vectors_count());
+    std::iota(order.begin(), order.end(), 0);
+    std::mt19937 rng(seed);
+    std::shuffle(order.begin(), order.end(), rng);
+    order.resize(query_count);
+    std::vector<unsigned char> is_query(source.vectors_count(), 0);
+    for (std::size_t id : order) is_query[id] = 1;
+
+    result.vectors_count_ = source.vectors_count() - query_count;
+    result.vectors_.reserve(result.vectors_count_ * result.dimensions_);
+    result.queries_.reserve(query_count * result.dimensions_);
+    for (std::size_t q = 0; q < query_count; ++q) {
+        auto const* row = source.vector(order[q]);
+        result.queries_.insert(result.queries_.end(), row, row + result.dimensions_);
+    }
+    for (std::size_t i = 0; i < source.vectors_count(); ++i) {
+        if (is_query[i]) continue;
+        auto const* row = source.vector(i);
+        result.vectors_.insert(result.vectors_.end(), row, row + result.dimensions_);
+    }
+
+    using scored_id_t = std::pair<float, std::uint32_t>;
+    result.neighborhoods_.resize(query_count * wanted);
+    std::vector<scored_id_t> scores;
+    scores.reserve(result.vectors_count_);
+    for (std::size_t q = 0; q < query_count; ++q) {
+        scores.clear();
+        auto const* query = result.query(q);
+        for (std::size_t i = 0; i < result.vectors_count_; ++i) {
+            auto const* candidate = result.vector(i);
+            float distance = 0.0f;
+            for (std::size_t d = 0; d < result.dimensions_; ++d) {
+                float delta = static_cast<float>(query[d]) - static_cast<float>(candidate[d]);
+                distance += delta * delta;
+            }
+            scores.emplace_back(distance, static_cast<std::uint32_t>(i));
+        }
+        std::partial_sort(scores.begin(), scores.begin() + wanted, scores.end(),
+                          [](scored_id_t const& a, scored_id_t const& b) {
+                              return a.first < b.first || (a.first == b.first && a.second < b.second);
+                          });
+        for (std::size_t j = 0; j < wanted; ++j)
+            result.neighborhoods_[q * wanted + j] = scores[j].second;
+        std::printf("\r-- Exact ground truth: %zu/%zu", q + 1, query_count);
+    }
+    std::printf("\n");
+    return result;
+}
+
 char const* getenv_or(char const* name, char const* default_) { return getenv(name) ? getenv(name) : default_; }
 
 using timestamp_t = std::chrono::time_point<std::chrono::high_resolution_clock>;
@@ -394,7 +488,11 @@ static void single_shot(dataset_at& dataset, index_at& index, bool construct = t
         std::vector<default_key_t> ids(dataset.vectors_count());
         for (std::size_t i = 0; i < dataset.vectors_count(); ++i)
             ids[i] = static_cast<default_key_t>(dataset.vector_id(i));
+        auto build_start = std::chrono::steady_clock::now();
         index_many(index, dataset.vectors_count(), ids.data(), dataset.vector(0), dataset.dimensions());
+        auto build_end = std::chrono::steady_clock::now();
+        double build_seconds = std::chrono::duration<double>(build_end - build_start).count();
+        std::printf("Build time: %.6f s\n", build_seconds);
     }
 
     std::size_t mem = index.memory_usage();
@@ -403,22 +501,30 @@ static void single_shot(dataset_at& dataset, index_at& index, bool construct = t
     // Perform search, evaluate speed
     std::vector<default_key_t> found_neighbors(dataset.queries_count() * dataset.neighborhood_size());
     std::vector<distance_t> found_distances(dataset.queries_count() * dataset.neighborhood_size());
+    auto search_start = std::chrono::steady_clock::now();
     search_many(index, dataset.queries_count(), dataset.query(0), dataset.dimensions(), dataset.neighborhood_size(),
                 found_neighbors.data(), found_distances.data());
+    auto search_end = std::chrono::steady_clock::now();
+    double search_seconds = std::chrono::duration<double>(search_end - search_start).count();
 
-    // Evaluate search quality
-    std::size_t recall_at_1 = 0, recall_full = 0;
+    // Recall@K = recovered exact neighbors / (queries * K).
+    std::size_t hits = 0;
     for (std::size_t i = 0; i != dataset.queries_count(); ++i) {
         auto expected = dataset.neighborhood(i);
         auto received = found_neighbors.data() + i * dataset.neighborhood_size();
-        recall_at_1 += expected[0] == received[0];
-        recall_full += contains(received, received + dataset.neighborhood_size(), default_key_t{expected[0]});
+        for (std::size_t j = 0; j < dataset.neighborhood_size(); ++j)
+            hits += contains(received, received + dataset.neighborhood_size(),
+                             default_key_t{expected[j]}) ? 1 : 0;
     }
 
-    std::printf("Recall@1 %.2f %%\n", recall_at_1 * 100.f / dataset.queries_count());
-    std::printf("Recall %.2f %%\n", recall_full * 100.f / dataset.queries_count());
+    std::size_t expected_total = dataset.queries_count() * dataset.neighborhood_size();
+    std::printf("Search time: %.6f s\n", search_seconds);
+    std::printf("Average query time: %.6f s\n",
+                dataset.queries_count() ? search_seconds / dataset.queries_count() : 0.0);
+    std::printf("Recall@%zu: %.2f%% (%zu/%zu)\n", dataset.neighborhood_size(),
+                expected_total ? 100.0 * hits / expected_total : 0.0, hits, expected_total);
 
-    if (!bench_join) {
+    if (bench_join) {
         // Perform joins using maps to support non-contiguous IDs
         std::unordered_map<default_key_t, default_key_t> man_to_woman;
         std::unordered_map<default_key_t, default_key_t> woman_to_man;
@@ -520,6 +626,13 @@ struct args_t {
 
     std::string dtype_str = "f32";
     std::string metric_str = "ip";
+    std::string algorithm = "hnsw";
+    std::size_t rp_trees = 100;
+    std::size_t rp_leaf_size = 200;
+    std::size_t rp_trials = 3;
+    std::size_t sample_queries = 0;
+    std::size_t sample_k = 50;
+    std::uint32_t sample_seed = 42;
 
     metric_kind_t metric() const noexcept {
         auto parsed = metric_from_name(metric_str.c_str(), metric_str.size());
@@ -582,15 +695,122 @@ void run_typed(dataset_at& dataset, args_t const& args, index_config_t config, i
     single_shot(dataset, index_view, false, args.join);
 }
 
+template <typename dataset_at>
+void run_rpforest(dataset_at& dataset, args_t const& args) {
+    using namespace unum::usearch::rpforest_backend;
+    if (args.metric_str != "l2sq" && args.metric_str != "cos" && args.metric_str != "ip")
+        throw std::invalid_argument("RP-Forest currently supports --metric l2sq or cos (ip is treated as cosine distance)");
+
+    VectorSet base;
+    base.reserve(dataset.vectors_count());
+    for (std::size_t i = 0; i < dataset.vectors_count(); ++i) {
+        Vector row(dataset.dimensions());
+        auto const* source = dataset.vector(i);
+        for (std::size_t d = 0; d < dataset.dimensions(); ++d)
+            row[d] = static_cast<float>(source[d]);
+        base.emplace_back(std::move(row));
+    }
+
+    Metric metric = args.metric_str == "l2sq" ? Metric::Euclidean : Metric::Angular;
+    RPForest forest(args.rp_trees, args.rp_leaf_size, args.rp_trials, 42, metric);
+    std::printf("- Algorithm: RP-Forest\n-- Trees: %zu\n-- Leaf size: %zu\n-- Projection trials: %zu\n",
+                args.rp_trees, args.rp_leaf_size, args.rp_trials);
+    auto build_start = std::chrono::steady_clock::now();
+    forest.build(base);
+    auto build_end = std::chrono::steady_clock::now();
+    double build_seconds = std::chrono::duration<double>(build_end - build_start).count();
+    std::printf("-- Build time: %.3f s\n-- Build speed: %.0f vectors/s\n",
+                build_seconds, build_seconds > 0 ? base.size() / build_seconds : 0.0);
+
+    std::size_t wanted = dataset.neighborhood_size();
+    // Prepare query buffers before timing so both backends measure search, not conversion.
+    VectorSet queries;
+    queries.reserve(dataset.queries_count());
+    for (std::size_t q = 0; q < dataset.queries_count(); ++q) {
+        Vector query(dataset.dimensions());
+        auto const* source = dataset.query(q);
+        for (std::size_t d = 0; d < dataset.dimensions(); ++d)
+            query[d] = static_cast<float>(source[d]);
+        queries.emplace_back(std::move(query));
+    }
+    std::size_t hits = 0, expected_total = 0, returned_total = 0, candidates_total = 0;
+    auto search_start = std::chrono::steady_clock::now();
+    for (std::size_t q = 0; q < dataset.queries_count(); ++q) {
+        std::size_t candidates_evaluated = 0;
+        auto found = forest.search(queries[q], wanted, &candidates_evaluated);
+        candidates_total += candidates_evaluated;
+        returned_total += found.size();
+        auto const* expected = dataset.neighborhood(q);
+        for (std::size_t j = 0; j < wanted; ++j) {
+            bool hit = false;
+            for (auto const& item : found)
+                if (item.id == expected[j]) { hit = true; break; }
+            hits += hit ? 1 : 0;
+            ++expected_total;
+        }
+        if ((q + 1) % 1000 == 0 || q + 1 == dataset.queries_count())
+            std::printf("\r-- Queries: %zu/%zu", q + 1, dataset.queries_count());
+    }
+    auto search_end = std::chrono::steady_clock::now();
+    double search_seconds = std::chrono::duration<double>(search_end - search_start).count();
+    std::printf("\n-- Search time: %.3f s\n-- Average query time: %.6f s\n-- QPS: %.2f\n",
+                search_seconds, dataset.queries_count() ? search_seconds / dataset.queries_count() : 0.0,
+                search_seconds > 0 ? dataset.queries_count() / search_seconds : 0.0);
+    std::printf("-- Recall@%zu: %.2f%% (%zu/%zu)\n", wanted,
+                expected_total ? 100.0 * hits / expected_total : 0.0, hits, expected_total);
+    std::printf("-- Average candidates evaluated: %.1f / %zu (%.2f%% of base)\n",
+                dataset.queries_count() ? static_cast<double>(candidates_total) / dataset.queries_count() : 0.0,
+                dataset.vectors_count(),
+                dataset.queries_count() && dataset.vectors_count() ?
+                    100.0 * static_cast<double>(candidates_total) /
+                    (static_cast<double>(dataset.queries_count()) * dataset.vectors_count()) : 0.0);
+    std::printf("-- Average results returned: %.1f\n", dataset.queries_count() ?
+                static_cast<double>(returned_total) / dataset.queries_count() : 0.0);
+}
+
 template <typename dataset_scalar_at> void bench_with_args(args_t const& args) {
     using dataset_t = persisted_dataset_gt<dataset_scalar_at, compressed_slot_t>;
 
     dataset_t dataset(args.path_vectors.c_str(), args.path_queries.c_str(), args.path_neighbors.c_str(),
                       args.path_ids.c_str(), args.vectors_to_skip, args.vectors_to_take);
+    if (args.sample_queries) {
+        if (args.metric_str != "l2sq")
+            throw std::invalid_argument("--sample-queries mode currently requires --metric l2sq");
+        if (args.vectors_to_skip || args.vectors_to_take)
+            throw std::invalid_argument("Do not combine --sample-queries with --rows-skip/--rows-take");
+        dataset_t source(args.path_vectors.c_str());
+        std::printf("-- Sampling %zu queries from base with seed %u; exact K=%zu\n",
+                    args.sample_queries, args.sample_seed, args.sample_k);
+        auto sampled = make_sampled_dataset<dataset_t, dataset_scalar_at>(source, args.sample_queries,
+                                                                          args.sample_k, args.sample_seed);
+        std::printf("-- Dimensions: %zu\n", sampled.dimensions());
+        std::printf("-- Indexed vectors: %zu\n", sampled.vectors_count());
+        std::printf("-- Queries count: %zu\n", sampled.queries_count());
+        std::printf("-- Neighbors per query: %zu\n", sampled.neighborhood_size());
+        if (args.algorithm == "rpforest") {
+            run_rpforest(sampled, args);
+            return;
+        }
+        if (args.algorithm != "hnsw")
+            throw std::invalid_argument("Unknown --algorithm. Use hnsw or rpforest.");
+        index_dense_config_t config(args.connectivity, args.expansion_add, args.expansion_search);
+        index_limits_t limits;
+        limits.threads_add = limits.threads_search = args.threads;
+        limits.members = sampled.vectors_count();
+        run_punned<index_dense_gt<default_key_t, std::uint32_t>>(sampled, args, config, limits);
+        return;
+    }
     std::printf("-- Dimensions: %zu\n", dataset.dimensions());
     std::printf("-- Vectors count: %zu\n", dataset.vectors_count());
     std::printf("-- Queries count: %zu\n", dataset.queries_count());
     std::printf("-- Neighbors per query: %zu\n", dataset.neighborhood_size());
+
+    if (args.algorithm == "rpforest") {
+        run_rpforest(dataset, args);
+        return;
+    }
+    if (args.algorithm != "hnsw")
+        throw std::invalid_argument("Unknown --algorithm. Use hnsw or rpforest.");
 
     index_dense_config_t config(args.connectivity, args.expansion_add, args.expansion_search);
     index_limits_t limits;
@@ -639,6 +859,13 @@ int main(int argc, char** argv) {
             .doc("Quantization type: f64, f32, bf16, f16, e5m2, e4m3, e3m2, e2m3, i8, u8, b1"),
         (option("--metric") & value("name", args.metric_str))
             .doc("Distance metric: ip, l2sq, cos, hamming, tanimoto, sorensen, haversine"),
+        (option("--algorithm") & value("name", args.algorithm)).doc("Index backend: hnsw (default) or rpforest"),
+        (option("--rp-trees") & value("integer", args.rp_trees)).doc("RP-Forest tree count"),
+        (option("--rp-leaf-size") & value("integer", args.rp_leaf_size)).doc("RP-Forest leaf size"),
+        (option("--rp-trials") & value("integer", args.rp_trials)).doc("Random projection trials per split"),
+        (option("--sample-queries") & value("integer", args.sample_queries)).doc("Select this many distinct queries from base (e.g. 50)"),
+        (option("--sample-k") & value("integer", args.sample_k)).doc("Exact neighbors per sampled query (default 50)"),
+        (option("--sample-seed") & value("integer", args.sample_seed)).doc("Random sampling seed (default 42)"),
         option("-h", "--help").set(args.help).doc("Print this help information on this tool and exit"),
         option("--join").set(args.join).doc("Also benchmark joins"),
         option("--view").set(args.view).doc("Also benchmark on-disk view"));

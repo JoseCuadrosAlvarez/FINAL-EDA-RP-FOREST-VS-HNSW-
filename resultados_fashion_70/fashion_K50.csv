@@ -1,0 +1,8 @@
+﻿"K","Numero","Trees","LeafSize","Trials","Recall_percent","Query_ms","Build_s","ExitCode","Status","Log"
+"50","1","16","100","3","97.68","257","8.762","0","OK","C:\Users\josef\Desktop\USearch - RP FOREST\resultados_fashion_70\logs\fashion_K50_01_T16_L100_P3.txt"
+"50","2","24","100","3","99.04","542","9.447","0","OK","C:\Users\josef\Desktop\USearch - RP FOREST\resultados_fashion_70\logs\fashion_K50_02_T24_L100_P3.txt"
+"50","3","32","100","3","99.56","993","38.846","0","OK","C:\Users\josef\Desktop\USearch - RP FOREST\resultados_fashion_70\logs\fashion_K50_03_T32_L100_P3.txt"
+"50","4","16","150","3","98.72","775","30.249","0","OK","C:\Users\josef\Desktop\USearch - RP FOREST\resultados_fashion_70\logs\fashion_K50_04_T16_L150_P3.txt"
+"50","5","24","150","3","99.6","1040","47.248","0","OK","C:\Users\josef\Desktop\USearch - RP FOREST\resultados_fashion_70\logs\fashion_K50_05_T24_L150_P3.txt"
+"50","6","32","150","3","99.92","1297","70.031","0","OK","C:\Users\josef\Desktop\USearch - RP FOREST\resultados_fashion_70\logs\fashion_K50_06_T32_L150_P3.txt"
+"50","7","16","100","5","98.28","544","56.747","0","OK","C:\Users\josef\Desktop\USearch - RP FOREST\resultados_fashion_70\logs\fashion_K50_07_T16_L100_P5.txt"
